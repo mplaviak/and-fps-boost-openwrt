@@ -9,14 +9,18 @@ T="$R/www/luci-static/bootstrap"
 D="$R/www/luci-static/brand"
 CSS="$T/cascade.css"
 MENU="$R/usr/share/luci/menu.d/luci-app-qos-ex.json"
-# titulo "QoS-Ex" no topo das telas do QoS-Ex
+# nome "QoS-Ex" em todas as telas (arquivos, enderecos e testes internos ficam)
 titulo() {
-	for h in "$R"/www/luci-static/resources/view/qos-ex/_helpers*.js; do
+	V="$R/www/luci-static/resources/view"
+	for h in "$V"/qos-ex/*.js "$V"/qos-ex/*/*.js "$V"/status/include/*qos-ex*.js; do
 		[ -f "$h" ] || continue
 		if [ "$1" = marca ]; then
-			sed -i "s/'QoS', E('span', { 'class': 'qx-acc' }, '-Ex')/'And-', E('span', { 'class': 'qx-acc' }, 'Boost')/" "$h"
+			sed -i -E \
+				-e "s/'QoS', E\('span', \{ 'class': 'qx-acc' \}, '-Ex'\)/'And-', E('span', { 'class': 'qx-acc' }, 'Boost')/" \
+				-e "s/Set up QoS-Ex/Set up QoS/g" \
+				-e '/# QoS-Ex settings/!s/(^|[^\/A-Za-z0-9_.-])QoS-Ex($|[^-.\/A-Za-z0-9_]|\.$|\.[^A-Za-z0-9])/\1And-Boost\2/g' "$h"
 		else
-			sed -i "s/'And-', E('span', { 'class': 'qx-acc' }, 'Boost')/'QoS', E('span', { 'class': 'qx-acc' }, '-Ex')/" "$h"
+			sed -i -e "s/'And-', E('span', { 'class': 'qx-acc' }, 'Boost')/'QoS', E('span', { 'class': 'qx-acc' }, '-Ex')/" -e 's/And-Boost/QoS-Ex/g' -e "s/'Set up QoS'/'Set up QoS-Ex'/g" "$h"
 		fi
 	done
 }
