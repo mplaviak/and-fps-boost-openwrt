@@ -9,6 +9,17 @@ T="$R/www/luci-static/bootstrap"
 D="$R/www/luci-static/brand"
 CSS="$T/cascade.css"
 MENU="$R/usr/share/luci/menu.d/luci-app-qos-ex.json"
+# titulo "QoS-Ex" no topo das telas do QoS-Ex
+titulo() {
+	for h in "$R"/www/luci-static/resources/view/qos-ex/_helpers*.js; do
+		[ -f "$h" ] || continue
+		if [ "$1" = marca ]; then
+			sed -i "s/'QoS', E('span', { 'class': 'qx-acc' }, '-Ex')/'And-', E('span', { 'class': 'qx-acc' }, 'Boost')/" "$h"
+		else
+			sed -i "s/'And-', E('span', { 'class': 'qx-acc' }, 'Boost')/'QoS', E('span', { 'class': 'qx-acc' }, '-Ex')/" "$h"
+		fi
+	done
+}
 [ -f "$CSS" ] || { echo "ERRO: tema Bootstrap nao encontrado."; exit 1; }
 
 limpar_css() {
@@ -19,6 +30,7 @@ limpar_css() {
 
 if [ "$1" = remover ]; then
 	limpar_css
+	titulo original
 	[ -f "$MENU" ] && sed -i 's/"title": "And-Boost"/"title": "QoS-Ex"/' "$MENU"
 	rm -f "$R"/tmp/luci-indexcache*
 	for f in logo_48.png logo.svg; do [ -f "$M/orig/$f" ] && cp "$M/orig/$f" "$T/$f"; done
@@ -1189,6 +1201,8 @@ if [ -f "$MENU" ]; then
 	sed -i 's/"title": "QoS-Ex"/"title": "And-Boost"/' "$MENU"
 	rm -f "$R"/tmp/luci-indexcache*
 fi
+
+titulo marca
 
 # Volta sozinho depois de atualizacoes.
 printf '#!/bin/sh\n[ -f /etc/brand/aplicar.sh ] && sh /etc/brand/aplicar.sh >/dev/null\nexit 1\n' > "$R/etc/uci-defaults/99-brand"
