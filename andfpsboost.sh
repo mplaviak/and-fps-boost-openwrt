@@ -31,7 +31,7 @@ atalho() {
 	for t in "$R"/usr/share/ucode/luci/template/themes/bootstrap*/header.ut; do
 		[ -f "$t" ] || continue
 		sed -i '/luci-static\/brand\/menu.js/d' "$t"
-		[ "$1" = marca ] && sed -i 's|^\([[:space:]]*\)</head>|\1<script src="/luci-static/brand/menu.js?2" defer></script>\n&|' "$t"
+		[ "$1" = marca ] && sed -i 's|^\([[:space:]]*\)</head>|\1<script src="/luci-static/brand/menu.js?3" defer></script>\n&|' "$t"
 	done
 }
 # Quadro da tela inicial: 05 = primeiro da pagina (o original e 35).
@@ -1158,10 +1158,27 @@ cat > "$D/menu.js" <<'JSEOF'
 		link.parentNode.remove();
 		return true;
 	}
+	// Tela inicial: o quadro vai para cima do titulo "Status".
+	function subir() {
+		if (/qos-ex/.test(location.pathname)) return true;
+		var t = document.querySelector('#view .qos-ex-tiles');
+		var sec = t && t.closest('.cbi-section');
+		var h = document.querySelector('#maincontent h2');
+		if (!sec || !h || !sec.querySelector('[data-indicator="poll-status"]')) return false;
+		h.parentNode.insertBefore(sec, h);
+		return true;
+	}
 	document.addEventListener('DOMContentLoaded', function () {
-		if (mover()) return;
-		var o = new MutationObserver(function () { if (mover()) o.disconnect(); });
+		var menu = false, quadro = false;
+		function tentar() {
+			menu = menu || mover();
+			quadro = quadro || subir();
+			return menu && quadro;
+		}
+		if (tentar()) return;
+		var o = new MutationObserver(function () { if (tentar()) o.disconnect(); });
 		o.observe(document.body, { childList: true, subtree: true });
+		setTimeout(function () { o.disconnect(); }, 20000);
 	});
 })();
 JSEOF
