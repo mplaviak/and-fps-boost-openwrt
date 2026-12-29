@@ -31,17 +31,43 @@ atalho() {
 	for t in "$R"/usr/share/ucode/luci/template/themes/bootstrap*/header.ut; do
 		[ -f "$t" ] || continue
 		sed -i '/luci-static\/brand\/menu.js/d' "$t"
-		[ "$1" = marca ] && sed -i 's|^\([[:space:]]*\)</head>|\1<script src="/luci-static/brand/menu.js?3" defer></script>\n&|' "$t"
+		[ "$1" = marca ] && sed -i 's|^\([[:space:]]*\)</head>|\1<script src="/luci-static/brand/menu.js?4" defer></script>\n&|' "$t"
 	done
 }
-# Quadro da tela inicial: 05 = primeiro da pagina (o original e 35).
+# Quadro da tela inicial: 05 = primeiro da pagina (o original e 35) e acima do titulo.
 quadro() {
 	I="$R/www/luci-static/resources/view/status/include"
+	for q in "$I"/35_qos-ex*.js "$I"/05_qos-ex*.js; do
+		[ -f "$q" ] || continue
+		sed -i '/^\/\*brand:ini\*\/$/,/^\/\*brand:fim\*\/$/d' "$q"
+	done
 	if [ "$1" = marca ]; then de=35; para=05; else de=05; para=35; fi
 	for q in "$I"/${de}_qos-ex*.js; do
 		[ -f "$q" ] || continue
 		rm -f "$I"/${para}_qos-ex*.js
 		mv "$q" "$I/$para${q##*/$de}"
+	done
+	[ "$1" = marca ] || return 0
+	cat > "$M/subir.js" <<'SUBIR'
+/*brand:ini*/
+(function () {
+	function subir() {
+		var t = document.querySelector('#view .qos-ex-tiles');
+		var sec = t && t.closest('.cbi-section');
+		var h = document.querySelector('#maincontent h2');
+		if (!sec || !h) return false;
+		h.parentNode.insertBefore(sec, h);
+		return true;
+	}
+	var o = new MutationObserver(function () { if (subir()) o.disconnect(); });
+	o.observe(document.body, { childList: true, subtree: true, attributes: true });
+})();
+/*brand:fim*/
+SUBIR
+	for q in "$I"/05_qos-ex*.js; do
+		[ -f "$q" ] || continue
+		awk -v s="$M/subir.js" '/^return baseclass\.extend\(/{while((getline l < s)>0)print l}{print}' "$q" > "$q.tmp" && cat "$q.tmp" > "$q"
+		rm -f "$q.tmp"
 	done
 }
 [ -f "$CSS" ] || { echo "ERRO: tema Bootstrap nao encontrado."; exit 1; }
@@ -1158,22 +1184,11 @@ cat > "$D/menu.js" <<'JSEOF'
 		link.parentNode.remove();
 		return true;
 	}
-	// Tela inicial: o quadro vai para cima do titulo "Status".
-	function subir() {
-		if (/qos-ex/.test(location.pathname)) return true;
-		var t = document.querySelector('#view .qos-ex-tiles');
-		var sec = t && t.closest('.cbi-section');
-		var h = document.querySelector('#maincontent h2');
-		if (!sec || !h || !sec.querySelector('[data-indicator="poll-status"]')) return false;
-		h.parentNode.insertBefore(sec, h);
-		return true;
-	}
 	document.addEventListener('DOMContentLoaded', function () {
-		var menu = false, quadro = false;
+		var menu = false;
 		function tentar() {
 			menu = menu || mover();
-			quadro = quadro || subir();
-			return menu && quadro;
+			return menu;
 		}
 		if (tentar()) return;
 		var o = new MutationObserver(function () { if (tentar()) o.disconnect(); });
@@ -1215,5 +1230,5 @@ printf '#!/bin/sh\n[ -f /etc/brand/aplicar.sh ] && sh /etc/brand/aplicar.sh >/de
 chmod 755 "$R/etc/uci-defaults/99-brand"
 for l in /etc/brand/ /etc/uci-defaults/99-brand; do grep -qxF "$l" "$R/etc/sysupgrade.conf" 2>/dev/null || echo "$l" >> "$R/etc/sysupgrade.conf"; done
 grep -q /etc/brand/aplicar.sh "$R/etc/crontabs/root" 2>/dev/null || echo '45 4 * * * sh /etc/brand/aplicar.sh >/dev/null' >> "$R/etc/crontabs/root"
-[ -n "$R" ] || { /etc/init.d/cron enable; /etc/init.d/cron restart; }
+[ -n "$R" ] || { /etc/init.d/cron enable; /etc/init.d/cron restart; /etc/init.d/uhttpd restart; }
 echo "OK: logo e cores aplicadas. Recarregue o painel com Ctrl+F5."
