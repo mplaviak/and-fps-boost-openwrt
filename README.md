@@ -1,6 +1,6 @@
 # AND FPS BOOST no OpenWrt
 
-Logo e cores no painel (LuCI, tema Bootstrap). Volta sozinho depois de atualizações.
+Logo e cores no painel (LuCI, tema Bootstrap). O menu QoS-Ex aparece como And-Boost, com o crédito "Powered by QoS-Ex" no rodapé. Volta sozinho depois de atualizações.
 
 No PC ligado ao roteador:
 

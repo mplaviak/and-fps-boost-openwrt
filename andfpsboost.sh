@@ -8,6 +8,7 @@ M="$R/etc/brand"
 T="$R/www/luci-static/bootstrap"
 D="$R/www/luci-static/brand"
 CSS="$T/cascade.css"
+MENU="$R/usr/share/luci/menu.d/luci-app-qos-ex.json"
 [ -f "$CSS" ] || { echo "ERRO: tema Bootstrap nao encontrado."; exit 1; }
 
 limpar_css() {
@@ -18,6 +19,8 @@ limpar_css() {
 
 if [ "$1" = remover ]; then
 	limpar_css
+	[ -f "$MENU" ] && sed -i 's/"title": "And-Boost"/"title": "QoS-Ex"/' "$MENU"
+	rm -f "$R"/tmp/luci-indexcache*
 	for f in logo_48.png logo.svg; do [ -f "$M/orig/$f" ] && cp "$M/orig/$f" "$T/$f"; done
 	rm -rf "$D" "$M" "$R/etc/uci-defaults/99-brand"
 	sed -i '\|/etc/brand|d; \|99-brand|d' "$R/etc/sysupgrade.conf" "$R/etc/crontabs/root" 2>/dev/null
@@ -1177,8 +1180,15 @@ header .brand:hover{background-color:transparent}
 .cbi-button-positive,.cbi-button-save,.cbi-button-apply,.modal .btn.important,.modal .cbi-button-positive{background:#1e7ef0!important;border-color:#1e7ef0!important;color:#fff!important}
 .modal:has(input[name="luci_username"])::before{content:"";display:block;height:230px;margin-bottom:12px;background:#f7f7f7 url(/luci-static/brand/logo-login.png) center/contain no-repeat;border-radius:6px}
 :root,[class*="qos-ex"],[class*="qx-"]{--qx-acc:#2f8cff!important;--qx-acc-2:#7cc0ff!important}
+body[data-page*="qos-ex"] #maincontent::after{content:"Powered by QoS-Ex (choppyc79) \00B7  GPL-3.0";display:block;text-align:center;opacity:.6;font-size:12px;padding:16px 0}
 /* brand:fim */
 CSSEOF
+
+# Menu: QoS-Ex vira And-Boost (o credito fica no rodape das telas).
+if [ -f "$MENU" ]; then
+	sed -i 's/"title": "QoS-Ex"/"title": "And-Boost"/' "$MENU"
+	rm -f "$R"/tmp/luci-indexcache*
+fi
 
 # Volta sozinho depois de atualizacoes.
 printf '#!/bin/sh\n[ -f /etc/brand/aplicar.sh ] && sh /etc/brand/aplicar.sh >/dev/null\nexit 1\n' > "$R/etc/uci-defaults/99-brand"
