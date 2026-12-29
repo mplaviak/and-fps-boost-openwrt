@@ -16,12 +16,22 @@ titulo() {
 		[ -f "$h" ] || continue
 		if [ "$1" = marca ]; then
 			sed -i -E \
-				-e "s/'QoS', E\('span', \{ 'class': 'qx-acc' \}, '-Ex'\)/'And-', E('span', { 'class': 'qx-acc' }, 'Boost')/" \
+				-e "s/'QoS', E\('span', \{ 'class': 'qx-acc' \}, '-Ex'\)/'Boost-', E('span', { 'class': 'qx-acc' }, 'Pah')/" \
+				-e "s/'And-', E\('span', \{ 'class': 'qx-acc' \}, 'Boost'\)/'Boost-', E('span', { 'class': 'qx-acc' }, 'Pah')/" \
+				-e 's/And-Boost/Boost-Pah/g' \
 				-e "s/Set up QoS-Ex/Set up QoS/g" \
-				-e '/# QoS-Ex settings/!s/(^|[^\/A-Za-z0-9_.-])QoS-Ex($|[^-.\/A-Za-z0-9_]|\.$|\.[^A-Za-z0-9])/\1And-Boost\2/g' "$h"
+				-e '/# QoS-Ex settings/!s/(^|[^\/A-Za-z0-9_.-])QoS-Ex($|[^-.\/A-Za-z0-9_]|\.$|\.[^A-Za-z0-9])/\1Boost-Pah\2/g' "$h"
 		else
-			sed -i -e "s/'And-', E('span', { 'class': 'qx-acc' }, 'Boost')/'QoS', E('span', { 'class': 'qx-acc' }, '-Ex')/" -e 's/And-Boost/QoS-Ex/g' -e "s/'Set up QoS'/'Set up QoS-Ex'/g" "$h"
+			sed -i -e "s/'Boost-', E('span', { 'class': 'qx-acc' }, 'Pah')/'QoS', E('span', { 'class': 'qx-acc' }, '-Ex')/" -e "s/'And-', E('span', { 'class': 'qx-acc' }, 'Boost')/'QoS', E('span', { 'class': 'qx-acc' }, '-Ex')/" -e 's/Boost-Pah/QoS-Ex/g' -e 's/And-Boost/QoS-Ex/g' -e "s/'Set up QoS'/'Set up QoS-Ex'/g" "$h"
 		fi
+	done
+}
+# Liga/desliga o atalho no menu principal (arquivo do tema).
+atalho() {
+	for t in "$R"/usr/share/ucode/luci/template/themes/bootstrap*/header.ut; do
+		[ -f "$t" ] || continue
+		sed -i '/luci-static\/brand\/menu.js/d' "$t"
+		[ "$1" = marca ] && sed -i 's|^\([[:space:]]*\)</head>|\1<script src="/luci-static/brand/menu.js?2" defer></script>\n&|' "$t"
 	done
 }
 [ -f "$CSS" ] || { echo "ERRO: tema Bootstrap nao encontrado."; exit 1; }
@@ -35,6 +45,7 @@ limpar_css() {
 if [ "$1" = remover ]; then
 	limpar_css
 	titulo original
+	atalho original
 	[ -f "$MENU" ] && sed -i -E 's/"title": "(And-Boost|Boost-Pah)"/"title": "QoS-Ex"/' "$MENU"
 	rm -f "$R"/tmp/luci-indexcache*
 	for f in logo_48.png logo.svg; do [ -f "$M/orig/$f" ] && cp "$M/orig/$f" "$T/$f"; done
@@ -1121,6 +1132,30 @@ cp "$M/icone.png" "$D/"
 cp "$M/icone.png" "$T/logo_48.png"
 echo '<svg xmlns="http://www.w3.org/2000/svg" id="brand-icone" viewBox="0 0 48 48"><image width="48" height="48" href="/luci-static/brand/icone.png"/></svg>' > "$T/logo.svg"
 chmod 644 "$D"/* "$T/logo_48.png" "$T/logo.svg"
+
+cat > "$D/menu.js" <<'JSEOF'
+// Tira o item de dentro de Network e coloca no menu principal, a esquerda.
+(function () {
+	function mover() {
+		var menu = document.getElementById('topmenu');
+		var link = menu && menu.querySelector('ul a[href$="/admin/network/qos-ex"]');
+		if (!link) return false;
+		var rede = link.closest('#topmenu > li');
+		var li = document.createElement('li');
+		li.appendChild(link.cloneNode(true));
+		menu.insertBefore(li, rede);
+		link.parentNode.remove();
+		return true;
+	}
+	document.addEventListener('DOMContentLoaded', function () {
+		if (mover()) return;
+		var o = new MutationObserver(function () { if (mover()) o.disconnect(); });
+		o.observe(document.body, { childList: true, subtree: true });
+	});
+})();
+JSEOF
+chmod 644 "$D/menu.js"
+atalho marca
 
 limpar_css
 cat >> "$CSS" <<'CSSEOF'
