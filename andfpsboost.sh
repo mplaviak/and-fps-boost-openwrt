@@ -37,15 +37,19 @@ atalho() {
 # Quadro da tela inicial: 05 = primeiro da pagina (o original e 35) e acima do titulo.
 quadro() {
 	I="$R/www/luci-static/resources/view/status/include"
-	for q in "$I"/35_qos-ex*.js "$I"/05_qos-ex*.js; do
+	for q in "$I"/[0-9][0-9]_qos-ex*.js; do
 		[ -f "$q" ] || continue
 		sed -i '/^\/\*brand:ini\*\/$/,/^\/\*brand:fim\*\/$/d' "$q"
 	done
-	if [ "$1" = marca ]; then de=35; para=05; else de=05; para=35; fi
-	for q in "$I"/${de}_qos-ex*.js; do
-		[ -f "$q" ] || continue
-		rm -f "$I"/${para}_qos-ex*.js
-		mv "$q" "$I/$para${q##*/$de}"
+	if [ "$1" = marca ]; then para=04; else para=35; fi
+	# o 35 e o original (atualizacao do QoS-Ex o recria); ele tem prioridade
+	for de in 35 05 04; do
+		[ "$de" = "$para" ] && continue
+		for q in "$I"/${de}_qos-ex*.js; do
+			[ -f "$q" ] || continue
+			[ "$de" = 35 ] && rm -f "$I"/04_qos-ex*.js "$I"/05_qos-ex*.js
+			mv "$q" "$I/$para${q##*/$de}"
+		done
 	done
 	[ "$1" = marca ] || return 0
 	cat > "$M/subir.js" <<'SUBIR'
@@ -64,7 +68,7 @@ quadro() {
 })();
 /*brand:fim*/
 SUBIR
-	for q in "$I"/05_qos-ex*.js; do
+	for q in "$I"/04_qos-ex*.js; do
 		[ -f "$q" ] || continue
 		awk -v s="$M/subir.js" '/^return baseclass\.extend\(/{while((getline l < s)>0)print l}{print}' "$q" > "$q.tmp" && cat "$q.tmp" > "$q"
 		rm -f "$q.tmp"
@@ -1224,6 +1228,17 @@ if [ -f "$MENU" ]; then
 fi
 
 titulo marca
+
+# Painel em portugues (so baixa se ainda nao tiver).
+if [ -z "$R" ] && [ ! -f /usr/lib/lua/luci/i18n/base.pt-br.lmo ]; then
+	echo "Baixando o portugues..."
+	if command -v apk >/dev/null; then apk update >/dev/null; I18N="apk add"; else opkg update >/dev/null; I18N="opkg install"; fi
+	for p in base firewall package-manager; do $I18N luci-i18n-$p-pt-br >/dev/null || echo "AVISO: nao instalei luci-i18n-$p-pt-br"; done
+fi
+if [ -z "$R" ] && [ -f /usr/lib/lua/luci/i18n/base.pt-br.lmo ]; then
+	uci set luci.main.lang='pt_br'
+	uci commit luci
+fi
 
 # Volta sozinho depois de atualizacoes.
 printf '#!/bin/sh\n[ -f /etc/brand/aplicar.sh ] && sh /etc/brand/aplicar.sh >/dev/null\nexit 1\n' > "$R/etc/uci-defaults/99-brand"
