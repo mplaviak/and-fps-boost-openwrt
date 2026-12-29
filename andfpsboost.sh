@@ -34,6 +34,16 @@ atalho() {
 		[ "$1" = marca ] && sed -i 's|^\([[:space:]]*\)</head>|\1<script src="/luci-static/brand/menu.js?2" defer></script>\n&|' "$t"
 	done
 }
+# Quadro da tela inicial: 05 = primeiro da pagina (o original e 35).
+quadro() {
+	I="$R/www/luci-static/resources/view/status/include"
+	if [ "$1" = marca ]; then de=35; para=05; else de=05; para=35; fi
+	for q in "$I"/${de}_qos-ex*.js; do
+		[ -f "$q" ] || continue
+		rm -f "$I"/${para}_qos-ex*.js
+		mv "$q" "$I/$para${q##*/$de}"
+	done
+}
 [ -f "$CSS" ] || { echo "ERRO: tema Bootstrap nao encontrado."; exit 1; }
 
 limpar_css() {
@@ -46,6 +56,7 @@ if [ "$1" = remover ]; then
 	limpar_css
 	titulo original
 	atalho original
+	quadro original
 	[ -f "$MENU" ] && sed -i -E 's/"title": "(And-Boost|Boost-Pah)"/"title": "QoS-Ex"/' "$MENU"
 	rm -f "$R"/tmp/luci-indexcache*
 	for f in logo_48.png logo.svg; do [ -f "$M/orig/$f" ] && cp "$M/orig/$f" "$T/$f"; done
@@ -1156,6 +1167,7 @@ cat > "$D/menu.js" <<'JSEOF'
 JSEOF
 chmod 644 "$D/menu.js"
 atalho marca
+quadro marca
 
 limpar_css
 cat >> "$CSS" <<'CSSEOF'
