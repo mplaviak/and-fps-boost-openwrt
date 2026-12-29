@@ -35,7 +35,7 @@ limpar_css() {
 if [ "$1" = remover ]; then
 	limpar_css
 	titulo original
-	[ -f "$MENU" ] && sed -i 's/"title": "And-Boost"/"title": "QoS-Ex"/' "$MENU"
+	[ -f "$MENU" ] && sed -i -E 's/"title": "(And-Boost|Boost-Pah)"/"title": "QoS-Ex"/' "$MENU"
 	rm -f "$R"/tmp/luci-indexcache*
 	for f in logo_48.png logo.svg; do [ -f "$M/orig/$f" ] && cp "$M/orig/$f" "$T/$f"; done
 	rm -rf "$D" "$M" "$R/etc/uci-defaults/99-brand"
@@ -1138,9 +1138,9 @@ body[data-page*="qos-ex"] #maincontent::after{content:"Powered by QoS-Ex (choppy
 /* brand:fim */
 CSSEOF
 
-# Menu: QoS-Ex vira And-Boost (o credito fica no rodape das telas).
+# Menu Network: QoS-Ex vira Boost-Pah (o credito fica no rodape das telas).
 if [ -f "$MENU" ]; then
-	sed -i 's/"title": "QoS-Ex"/"title": "And-Boost"/' "$MENU"
+	sed -i -E 's/"title": "(QoS-Ex|And-Boost)"/"title": "Boost-Pah"/' "$MENU"
 	rm -f "$R"/tmp/luci-indexcache*
 fi
 
