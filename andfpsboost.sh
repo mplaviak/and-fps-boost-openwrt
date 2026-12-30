@@ -1800,7 +1800,7 @@ body.bp #tabmenu>ul:first-child.bp-dup{display:none}
 .bp-grupo{margin:14px 16px 6px;font-size:12px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:var(--bp-fraco)}
 .bp-lado a,.bp-lado summary{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 16px;margin-right:16px;color:var(--bp-texto);font-size:17px;font-weight:600;text-decoration:none;cursor:pointer;list-style:none;transition:background-color .15s,color .15s}
 .bp-lado summary::-webkit-details-marker{display:none}
-.bp-lado a:hover,.bp-lado summary:hover{background:#15233f;color:#fff;text-decoration:none}
+.bp-lado a:hover,.bp-lado summary:hover{background-color:#15233f;color:#fff;text-decoration:none}
 .bp-lado :focus-visible{outline:2px solid #fff;outline-offset:-3px}
 .bp-lado .on{margin-right:0;color:#fff;background:linear-gradient(90deg,#1e6fe0,#122b55);clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%)}
 .bp-n{width:20px;font-size:13px;font-weight:700;color:var(--bp-azul)}
