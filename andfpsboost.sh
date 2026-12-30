@@ -32,6 +32,9 @@ atalho() {
 	for t in "$R"/usr/share/ucode/luci/template/themes/bootstrap*/header.ut; do
 		[ -f "$t" ] || continue
 		sed -i '/luci-static\/brand\/\(menu\|tema\)\./d' "$t"
+		# endereco novo para o navegador largar o icone antigo
+		sed -i 's/\(logo_48\.png\|logo\.svg\)?fa"/\1"/' "$t"
+		[ "$1" = marca ] && sed -i 's/\(\/logo_48\.png\|\/logo\.svg\)"/\1?fa"/' "$t"
 		[ "$1" = marca ] && sed -i 's|^\([[:space:]]*\)</head>|\1<link rel="stylesheet" href="/luci-static/brand/tema.css?7">\n\1<script src="/luci-static/brand/tema.js?9" defer></script>\n&|' "$t"
 	done
 }
