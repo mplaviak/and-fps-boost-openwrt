@@ -3,7 +3,7 @@
 # AND FPS BOOST: logo e cores no painel do OpenWrt (LuCI, tema Bootstrap).
 #   sh andfpsboost.sh            aplica
 #   sh andfpsboost.sh remover    desfaz
-# Menu lateral proprio; o credito fica no rodape dele: "Com base no QoS-Ex".
+# Menu lateral proprio para o QoS-Ex (choppyc79, GPL-3.0).
 R="${ROOT:-}"
 M="$R/etc/brand"
 T="$R/www/luci-static/bootstrap"
@@ -32,7 +32,7 @@ atalho() {
 	for t in "$R"/usr/share/ucode/luci/template/themes/bootstrap*/header.ut; do
 		[ -f "$t" ] || continue
 		sed -i '/luci-static\/brand\/\(menu\|tema\)\./d' "$t"
-		[ "$1" = marca ] && sed -i 's|^\([[:space:]]*\)</head>|\1<link rel="stylesheet" href="/luci-static/brand/tema.css?2">\n\1<script src="/luci-static/brand/tema.js?3" defer></script>\n&|' "$t"
+		[ "$1" = marca ] && sed -i 's|^\([[:space:]]*\)</head>|\1<link rel="stylesheet" href="/luci-static/brand/tema.css?3">\n\1<script src="/luci-static/brand/tema.js?4" defer></script>\n&|' "$t"
 	done
 }
 # Quadro da tela inicial: 05 = primeiro da pagina (o original e 35) e acima do titulo.
@@ -1196,7 +1196,6 @@ details[open]>summary::after{content:"\25B4"}
 .bp-lado details a{min-height:34px;padding-left:48px;font-size:15px}
 .bp-pe{margin-top:auto;padding:16px 0}
 .bp-pe a{min-height:36px}
-.bp-sobre{font-size:12px!important;color:var(--bp-fraco)!important;font-weight:500!important}
 .bp-botao{display:none}
 #indicators{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 8px}
 #indicators>*{cursor:pointer;font-size:12px;color:#fff}
@@ -1252,9 +1251,7 @@ cat > "$D/tema.js" <<'TEMAJS'
 			filhos.forEach(function (f) { d.append(link('admin/' + s.name + '/' + f.name, f.title)); });
 			lado.append(d);
 		});
-		var sobre = el('a', { className: 'bp-sobre', href: 'https://github.com/choppyc79/QoS-Ex', target: '_blank', rel: 'noopener',
-			textContent: 'Com base no QoS-Ex' });
-		lado.append(el('div', { className: 'bp-pe' }, [ el('a', { href: L.url('admin/logout'), textContent: 'Sair' }), sobre ]));
+		lado.append(el('div', { className: 'bp-pe' }, [ el('a', { href: L.url('admin/logout'), textContent: 'Sair' }) ]));
 		var botao = el('button', { type: 'button', className: 'bp-botao', textContent: '☰', ariaLabel: 'Menu' });
 		botao.onclick = function () { botao.setAttribute('aria-expanded', document.body.classList.toggle('bp-aberto')); };
 		var avisos = document.getElementById('indicators');
