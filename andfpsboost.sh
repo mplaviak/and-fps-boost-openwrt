@@ -1,4 +1,5 @@
 #!/bin/sh
+# Tema desenvolvido por Matheus Plaviak.
 # AND FPS BOOST: logo e cores no painel do OpenWrt (LuCI, tema Bootstrap).
 #   sh andfpsboost.sh            aplica
 #   sh andfpsboost.sh remover    desfaz
@@ -31,7 +32,7 @@ atalho() {
 	for t in "$R"/usr/share/ucode/luci/template/themes/bootstrap*/header.ut; do
 		[ -f "$t" ] || continue
 		sed -i '/luci-static\/brand\/\(menu\|tema\)\./d' "$t"
-		[ "$1" = marca ] && sed -i 's|^\([[:space:]]*\)</head>|\1<link rel="stylesheet" href="/luci-static/brand/tema.css?1">\n\1<script src="/luci-static/brand/tema.js?1" defer></script>\n&|' "$t"
+		[ "$1" = marca ] && sed -i 's|^\([[:space:]]*\)</head>|\1<link rel="stylesheet" href="/luci-static/brand/tema.css?2">\n\1<script src="/luci-static/brand/tema.js?2" defer></script>\n&|' "$t"
 	done
 }
 # Quadro da tela inicial: 05 = primeiro da pagina (o original e 35) e acima do titulo.
@@ -1269,6 +1270,10 @@ cat > "$D/tema.js" <<'TEMAJS'
 		// na tela de login nao ha sessao: nao monta menu
 		// o tema e escuro: forca o modo escuro nas telas do roteador
 		document.documentElement.setAttribute('data-darkmode', 'true');
+		// nome na aba do navegador, sem o "OpenWrt | "
+		document.title = 'Boost-Pah' + document.title.replace(/^[^|]*/, ' ').replace(/\s+$/, '');
+		var rodape = document.querySelector('footer > span');
+		if (rodape) rodape.append(' · Tema desenvolvido por Matheus Plaviak');
 		if (!window.L || document.querySelector('input[name="luci_username"]')) return;
 		L.require('ui').then(function (ui) { return ui.menu.load().then(function (t) { montar(ui, t); }); });
 	});
