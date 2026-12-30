@@ -32,7 +32,7 @@ atalho() {
 	for t in "$R"/usr/share/ucode/luci/template/themes/bootstrap*/header.ut; do
 		[ -f "$t" ] || continue
 		sed -i '/luci-static\/brand\/\(menu\|tema\)\./d' "$t"
-		[ "$1" = marca ] && sed -i 's|^\([[:space:]]*\)</head>|\1<link rel="stylesheet" href="/luci-static/brand/tema.css?4">\n\1<script src="/luci-static/brand/tema.js?6" defer></script>\n&|' "$t"
+		[ "$1" = marca ] && sed -i 's|^\([[:space:]]*\)</head>|\1<link rel="stylesheet" href="/luci-static/brand/tema.css?5">\n\1<script src="/luci-static/brand/tema.js?7" defer></script>\n&|' "$t"
 	done
 }
 # Quadro da tela inicial: 05 = primeiro da pagina (o original e 35) e acima do titulo.
@@ -1200,9 +1200,9 @@ details[open]>summary::after{content:"\25B4"}
 body.bp #maincontent{max-width:none;margin-left:0;margin-right:0;padding-left:24px;padding-right:24px}
 /* "Ligado/Desligado" nao cabe no botao: fica so a chave */
 .qx-sw-txt{font-size:0!important}
-/* mapa: agua azul-marinho e paises claros (marcadores nao mudam) */
+/* mapa: agua preta e paises claros (marcadores nao mudam) */
 body.bp .leaflet-tile-pane{filter:url(#bp-mar)}
-body.bp .leaflet-container{background:#0b1a33}
+body.bp .leaflet-container{background:#000}
 .bp-botao{display:none}
 #indicators{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 8px}
 #indicators>*{cursor:pointer;font-size:12px;color:#fff}
@@ -1266,7 +1266,7 @@ cat > "$D/tema.js" <<'TEMAJS'
 		lado.append(el('div', { className: 'bp-pe' }, [ el('a', { href: L.url('admin/logout'), textContent: 'Sair' }) ]));
 		// filtro do mapa: usa o vermelho do mapa (agua 170, terra 242)
 		var mapa = document.createElement('div');
-		mapa.innerHTML = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="bp-mar" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="3.11 0 0 0 -2.03  2.97 0 0 0 -1.88  2.74 0 0 0 -1.62  0 0 0 1 0"/></filter></svg>';
+		mapa.innerHTML = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="bp-mar" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="3.26 0 0 0 -2.18  3.33 0 0 0 -2.22  3.44 0 0 0 -2.30  0 0 0 1 0"/></filter></svg>';
 		document.body.append(mapa.firstChild);
 		var botao = el('button', { type: 'button', className: 'bp-botao', textContent: '☰', ariaLabel: 'Menu' });
 		botao.onclick = function () { botao.setAttribute('aria-expanded', document.body.classList.toggle('bp-aberto')); };
