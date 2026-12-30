@@ -32,7 +32,7 @@ atalho() {
 	for t in "$R"/usr/share/ucode/luci/template/themes/bootstrap*/header.ut; do
 		[ -f "$t" ] || continue
 		sed -i '/luci-static\/brand\/\(menu\|tema\)\./d' "$t"
-		[ "$1" = marca ] && sed -i 's|^\([[:space:]]*\)</head>|\1<link rel="stylesheet" href="/luci-static/brand/tema.css?3">\n\1<script src="/luci-static/brand/tema.js?4" defer></script>\n&|' "$t"
+		[ "$1" = marca ] && sed -i 's|^\([[:space:]]*\)</head>|\1<link rel="stylesheet" href="/luci-static/brand/tema.css?3">\n\1<script src="/luci-static/brand/tema.js?5" defer></script>\n&|' "$t"
 	done
 }
 # Quadro da tela inicial: 05 = primeiro da pagina (o original e 35) e acima do titulo.
@@ -1225,6 +1225,11 @@ cat > "$D/tema.js" <<'TEMAJS'
 		var secoes = ui.menu.getChildren(admin);
 		var rede = secoes.filter(function (c) { return c.name === 'network'; })[0];
 		var boost = rede && ui.menu.getChildren(rede).filter(function (c) { return c.name === 'qos-ex'; })[0];
+		// na entrada do painel, abre a Visao geral do Boost-Pah
+		if (boost && /\/cgi-bin\/luci(\/admin)?\/?$/.test(location.pathname)) {
+			location.replace(L.url('admin/network/qos-ex/overview'));
+			return;
+		}
 		function ativo(p) { return atual === p || atual.indexOf(p + '/') === 0; }
 		function numero() { n++; return el('span', { className: 'bp-n', textContent: (n < 10 ? '0' : '') + n }); }
 		function link(caminho, texto, comNumero) {
@@ -1232,7 +1237,7 @@ cat > "$D/tema.js" <<'TEMAJS'
 			if (ativo(caminho)) { a.className = 'on'; a.setAttribute('aria-current', 'page'); }
 			return a;
 		}
-		var lado = el('nav', { className: 'bp-lado' }, [ el('a', { className: 'bp-logo', href: L.url('admin'), ariaLabel: 'Início' }) ]);
+		var lado = el('nav', { className: 'bp-lado' }, [ el('a', { className: 'bp-logo', href: L.url(boost ? 'admin/network/qos-ex/overview' : 'admin'), ariaLabel: 'Início' }) ]);
 		if (boost) {
 			lado.append(el('div', { className: 'bp-grupo', textContent: 'Boost-Pah' }));
 			var ORDEM = [ 'overview', 'pingfilter', 'live', 'setup', 'autosetup', 'system' ];
