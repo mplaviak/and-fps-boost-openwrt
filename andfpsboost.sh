@@ -32,7 +32,7 @@ atalho() {
 	for t in "$R"/usr/share/ucode/luci/template/themes/bootstrap*/header.ut; do
 		[ -f "$t" ] || continue
 		sed -i '/luci-static\/brand\/\(menu\|tema\)\./d' "$t"
-		[ "$1" = marca ] && sed -i 's|^\([[:space:]]*\)</head>|\1<link rel="stylesheet" href="/luci-static/brand/tema.css?5">\n\1<script src="/luci-static/brand/tema.js?7" defer></script>\n&|' "$t"
+		[ "$1" = marca ] && sed -i 's|^\([[:space:]]*\)</head>|\1<link rel="stylesheet" href="/luci-static/brand/tema.css?6">\n\1<script src="/luci-static/brand/tema.js?8" defer></script>\n&|' "$t"
 	done
 }
 # Quadro da tela inicial: 05 = primeiro da pagina (o original e 35) e acima do titulo.
@@ -1202,7 +1202,7 @@ body.bp #maincontent{max-width:none;margin-left:0;margin-right:0;padding-left:24
 .qx-sw-txt{font-size:0!important}
 /* mapa: agua preta e paises claros (marcadores nao mudam) */
 body.bp .leaflet-tile-pane{filter:url(#bp-mar)}
-body.bp .leaflet-container{background:#000}
+body.bp .leaflet-container{background:#011031}
 .bp-botao{display:none}
 #indicators{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 8px}
 #indicators>*{cursor:pointer;font-size:12px;color:#fff}
@@ -1264,9 +1264,9 @@ cat > "$D/tema.js" <<'TEMAJS'
 			lado.append(d);
 		});
 		lado.append(el('div', { className: 'bp-pe' }, [ el('a', { href: L.url('admin/logout'), textContent: 'Sair' }) ]));
-		// filtro do mapa: usa o vermelho do mapa (agua 170, terra 242)
+		// filtro do mapa: agua azul-marinho, terra verde-azulada, nomes claros
 		var mapa = document.createElement('div');
-		mapa.innerHTML = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="bp-mar" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="3.26 0 0 0 -2.18  3.33 0 0 0 -2.22  3.44 0 0 0 -2.30  0 0 0 1 0"/></filter></svg>';
+		mapa.innerHTML = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="bp-mar" color-interpolation-filters="sRGB"><feColorMatrix in="SourceGraphic" type="matrix" values="4.11 0 -4.11 0 .855  4.11 0 -4.11 0 .855  4.11 0 -4.11 0 .855  0 0 0 1 0"/><feColorMatrix type="matrix" values=".098 0 0 0 .004  0 .212 0 0 .063  0 0 .129 0 .192  0 0 0 1 0" result="fundo"/><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 .78  0 0 0 0 .81  0 0 0 0 .86  0 -5 0 3 0" result="nomes"/><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 .45  0 0 0 0 .55  0 0 0 0 .6  5 -10 5 0 -.1" result="divisas"/><feMerge><feMergeNode in="fundo"/><feMergeNode in="divisas"/><feMergeNode in="nomes"/></feMerge></filter></svg>';
 		document.body.append(mapa.firstChild);
 		var botao = el('button', { type: 'button', className: 'bp-botao', textContent: '☰', ariaLabel: 'Menu' });
 		botao.onclick = function () { botao.setAttribute('aria-expanded', document.body.classList.toggle('bp-aberto')); };
