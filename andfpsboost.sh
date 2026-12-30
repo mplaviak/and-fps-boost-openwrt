@@ -1172,7 +1172,8 @@ done
 cp "$M/logo-header.png" "$M/logo-login.png" "$D/"
 cp "$M/icone.png" "$D/"
 cp "$M/icone.png" "$T/logo_48.png"
-echo '<svg xmlns="http://www.w3.org/2000/svg" id="brand-icone" viewBox="0 0 48 48"><image width="48" height="48" href="/luci-static/brand/icone.png"/></svg>' > "$T/logo.svg"
+# favicon: o navegador nao le arquivo externo dentro do SVG, a imagem vai embutida
+echo '<svg xmlns="http://www.w3.org/2000/svg" id="brand-icone" viewBox="0 0 48 48"><image width="48" height="48" href="data:image/png;base64,'"$(ucode -e 'import { stdin } from "fs"; print(b64enc(stdin.read("all")));' < "$M/icone.png")"'"/></svg>' > "$T/logo.svg"
 chmod 644 "$D"/* "$T/logo_48.png" "$T/logo.svg"
 
 rm -f "$D/menu.js"
