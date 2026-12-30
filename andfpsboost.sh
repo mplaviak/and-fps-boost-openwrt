@@ -32,7 +32,7 @@ atalho() {
 	for t in "$R"/usr/share/ucode/luci/template/themes/bootstrap*/header.ut; do
 		[ -f "$t" ] || continue
 		sed -i '/luci-static\/brand\/\(menu\|tema\)\./d' "$t"
-		[ "$1" = marca ] && sed -i 's|^\([[:space:]]*\)</head>|\1<link rel="stylesheet" href="/luci-static/brand/tema.css?6">\n\1<script src="/luci-static/brand/tema.js?8" defer></script>\n&|' "$t"
+		[ "$1" = marca ] && sed -i 's|^\([[:space:]]*\)</head>|\1<link rel="stylesheet" href="/luci-static/brand/tema.css?7">\n\1<script src="/luci-static/brand/tema.js?9" defer></script>\n&|' "$t"
 	done
 }
 # Quadro da tela inicial: 05 = primeiro da pagina (o original e 35) e acima do titulo.
@@ -1203,6 +1203,11 @@ body.bp #maincontent{max-width:none;margin-left:0;margin-right:0;padding-left:24
 /* mapa: agua preta e paises claros (marcadores nao mudam) */
 body.bp .leaflet-tile-pane{filter:url(#bp-mar)}
 body.bp .leaflet-container{background:#011031}
+/* "Sair" e o aviso "Atualizando" na mesma linha */
+.bp-pe{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bp-lado .bp-pe a{margin:0}
+.bp-lado #indicators{float:none;position:static;margin:0;padding:0 16px 0 0;align-items:center}
+.bp-lado #indicators>*{float:none;margin:0;position:static}
 .bp-botao{display:none}
 #indicators{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 8px}
 #indicators>*{cursor:pointer;font-size:12px;color:#fff}
@@ -1271,7 +1276,7 @@ cat > "$D/tema.js" <<'TEMAJS'
 		var botao = el('button', { type: 'button', className: 'bp-botao', textContent: '☰', ariaLabel: 'Menu' });
 		botao.onclick = function () { botao.setAttribute('aria-expanded', document.body.classList.toggle('bp-aberto')); };
 		var avisos = document.getElementById('indicators');
-		if (avisos) lado.querySelector('.bp-pe').prepend(avisos);
+		if (avisos) lado.querySelector('.bp-pe').append(avisos);
 		document.body.append(botao, lado);
 		document.body.classList.add('bp');
 		// esconde a fileira de abas que repete o menu lateral
