@@ -2,7 +2,7 @@
 # AND FPS BOOST: logo e cores no painel do OpenWrt (LuCI, tema Bootstrap).
 #   sh andfpsboost.sh            aplica
 #   sh andfpsboost.sh remover    desfaz
-# Os creditos do OpenWrt e do QoS-Ex continuam como estao.
+# Menu lateral proprio; o credito fica no rodape dele: "Com base no QoS-Ex".
 R="${ROOT:-}"
 M="$R/etc/brand"
 T="$R/www/luci-static/bootstrap"
@@ -26,12 +26,12 @@ titulo() {
 		fi
 	done
 }
-# Liga/desliga o atalho no menu principal (arquivo do tema).
+# Liga/desliga o tema de menu lateral (arquivo do cabecalho).
 atalho() {
 	for t in "$R"/usr/share/ucode/luci/template/themes/bootstrap*/header.ut; do
 		[ -f "$t" ] || continue
-		sed -i '/luci-static\/brand\/menu.js/d' "$t"
-		[ "$1" = marca ] && sed -i 's|^\([[:space:]]*\)</head>|\1<script src="/luci-static/brand/menu.js?4" defer></script>\n&|' "$t"
+		sed -i '/luci-static\/brand\/\(menu\|tema\)\./d' "$t"
+		[ "$1" = marca ] && sed -i 's|^\([[:space:]]*\)</head>|\1<link rel="stylesheet" href="/luci-static/brand/tema.css?1">\n\1<script src="/luci-static/brand/tema.js?1" defer></script>\n&|' "$t"
 	done
 }
 # Quadro da tela inicial: 05 = primeiro da pagina (o original e 35) e acima do titulo.
@@ -78,7 +78,7 @@ SUBIR
 
 limpar_css() {
 	grep -q 'brand:ini' "$CSS" || return 0
-	sed '/\/\* brand:ini \*\//{s///;q;}' "$CSS" > "$CSS.tmp" && cat "$CSS.tmp" > "$CSS"
+	sed '/\/\* brand:ini \*\//{s///;q;}' "$CSS" > "$CSS.tmp" && printf '%s\n' "$(cat "$CSS.tmp")" > "$CSS"
 	rm -f "$CSS.tmp"
 }
 
@@ -1174,34 +1174,107 @@ cp "$M/icone.png" "$T/logo_48.png"
 echo '<svg xmlns="http://www.w3.org/2000/svg" id="brand-icone" viewBox="0 0 48 48"><image width="48" height="48" href="/luci-static/brand/icone.png"/></svg>' > "$T/logo.svg"
 chmod 644 "$D"/* "$T/logo_48.png" "$T/logo.svg"
 
-cat > "$D/menu.js" <<'JSEOF'
-// Tira o item de dentro de Network e coloca no menu principal, a esquerda.
+rm -f "$D/menu.js"
+cat > "$D/tema.css" <<'TEMACSS'
+:root{--bp-lado:272px;--bp-fundo:#0a0f1a;--bp-barra:#0d1526;--bp-azul:#2f8cff;--bp-texto:#aab6cc;--bp-fraco:#7d8aa5;--bp-fonte:Rajdhani,Bahnschrift,"Segoe UI",sans-serif}
+body.bp{background:var(--bp-fundo);padding-left:var(--bp-lado)}
+body.bp>header{display:none}
+body.bp #tabmenu>ul:first-child.bp-dup{display:none}
+.bp-lado{position:fixed;inset:0 auto 0 0;width:var(--bp-lado);display:flex;flex-direction:column;background:var(--bp-barra);border-right:2px solid var(--bp-azul);font-family:var(--bp-fonte);overflow-y:auto;z-index:1000}
+.bp-logo{display:block;height:92px;margin:20px 18px 8px;background:url(/luci-static/brand/logo-login.png) center/contain no-repeat}
+.bp-grupo{margin:14px 16px 6px;font-size:12px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:var(--bp-fraco)}
+.bp-lado a,.bp-lado summary{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 16px;margin-right:16px;color:var(--bp-texto);font-size:17px;font-weight:600;text-decoration:none;cursor:pointer;list-style:none;transition:background-color .15s,color .15s}
+.bp-lado summary::-webkit-details-marker{display:none}
+.bp-lado a:hover,.bp-lado summary:hover{background:#15233f;color:#fff;text-decoration:none}
+.bp-lado :focus-visible{outline:2px solid #fff;outline-offset:-3px}
+.bp-lado .on{margin-right:0;color:#fff;background:linear-gradient(90deg,#1e6fe0,#122b55);clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%)}
+.bp-n{width:20px;font-size:13px;font-weight:700;color:var(--bp-azul)}
+.on .bp-n{color:#fff}
+details>summary::after{content:"\25BE";font-size:11px;margin-left:-4px}
+details[open]>summary::after{content:"\25B4"}
+.bp-lado details a{min-height:34px;padding-left:48px;font-size:15px}
+.bp-pe{margin-top:auto;padding:16px 0}
+.bp-pe a{min-height:36px}
+.bp-sobre{font-size:12px!important;color:var(--bp-fraco)!important;font-weight:500!important}
+.bp-botao{display:none}
+#indicators{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 8px}
+#indicators>*{cursor:pointer;font-size:12px;color:#fff}
+body[data-page*="qos-ex"] #maincontent::after{content:none!important}
+@media (max-width:900px){
+body.bp{padding-left:0;padding-top:52px}
+.bp-lado{transform:translateX(-100%);visibility:hidden;transition:transform .2s ease-out,visibility .2s}
+body.bp-aberto .bp-lado{transform:none;visibility:visible}
+.bp-botao{display:block;position:fixed;top:8px;left:8px;z-index:1001;width:40px;height:36px;border:1px solid var(--bp-azul);background:var(--bp-barra);color:#fff;font-size:18px}
+body.bp-aberto .bp-botao{left:calc(var(--bp-lado) - 48px)}
+}
+@media (prefers-reduced-motion:reduce){.bp-lado,.bp-lado a,.bp-lado summary{transition:none}}
+TEMACSS
+cat > "$D/tema.js" <<'TEMAJS'
+// Monta o menu lateral a partir do menu do proprio roteador.
 (function () {
-	function mover() {
-		var menu = document.getElementById('topmenu');
-		var link = menu && menu.querySelector('ul a[href$="/admin/network/qos-ex"]');
-		if (!link) return false;
-		var rede = link.closest('#topmenu > li');
-		var li = document.createElement('li');
-		li.appendChild(link.cloneNode(true));
-		menu.insertBefore(li, rede);
-		link.parentNode.remove();
-		return true;
+	var NOMES = { overview: 'Visão geral', system: 'Manutenção' };
+	function el(tag, props, filhos) {
+		var e = Object.assign(document.createElement(tag), props || {});
+		(filhos || []).forEach(function (f) { e.append(f); });
+		return e;
+	}
+	function montar(ui, arvore) {
+		var atual = (L.env.dispatchpath || []).join('/'), n = 0;
+		var admin = ui.menu.getChildren(arvore).filter(function (c) { return c.name === 'admin'; })[0];
+		if (!admin) return;
+		var secoes = ui.menu.getChildren(admin);
+		var rede = secoes.filter(function (c) { return c.name === 'network'; })[0];
+		var boost = rede && ui.menu.getChildren(rede).filter(function (c) { return c.name === 'qos-ex'; })[0];
+		function ativo(p) { return atual === p || atual.indexOf(p + '/') === 0; }
+		function numero() { n++; return el('span', { className: 'bp-n', textContent: (n < 10 ? '0' : '') + n }); }
+		function link(caminho, texto, comNumero) {
+			var a = el('a', { href: L.url(caminho) }, comNumero ? [ numero(), _(texto) ] : [ _(texto) ]);
+			if (ativo(caminho)) { a.className = 'on'; a.setAttribute('aria-current', 'page'); }
+			return a;
+		}
+		var lado = el('nav', { className: 'bp-lado' }, [ el('a', { className: 'bp-logo', href: L.url('admin'), ariaLabel: 'Início' }) ]);
+		if (boost) {
+			lado.append(el('div', { className: 'bp-grupo', textContent: 'Boost-Pah' }));
+			ui.menu.getChildren(boost).forEach(function (p) {
+				lado.append(link('admin/network/qos-ex/' + p.name, NOMES[p.name] || p.title, true));
+			});
+		}
+		lado.append(el('div', { className: 'bp-grupo', textContent: 'Roteador' }));
+		secoes.forEach(function (s) {
+			if (s.name === 'logout') return;
+			var filhos = ui.menu.getChildren(s).filter(function (f) { return !(s.name === 'network' && f.name === 'qos-ex'); });
+			if (!filhos.length) { lado.append(link('admin/' + s.name, s.title, true)); return; }
+			var d = el('details', { open: ativo('admin/' + s.name) && !ativo('admin/network/qos-ex') },
+				[ el('summary', {}, [ numero(), _(s.title) ]) ]);
+			filhos.forEach(function (f) { d.append(link('admin/' + s.name + '/' + f.name, f.title)); });
+			lado.append(d);
+		});
+		var sobre = el('a', { className: 'bp-sobre', href: 'https://github.com/choppyc79/QoS-Ex', target: '_blank', rel: 'noopener',
+			textContent: 'Com base no QoS-Ex' });
+		lado.append(el('div', { className: 'bp-pe' }, [ el('a', { href: L.url('admin/logout'), textContent: 'Sair' }), sobre ]));
+		var botao = el('button', { type: 'button', className: 'bp-botao', textContent: '☰', ariaLabel: 'Menu' });
+		botao.onclick = function () { botao.setAttribute('aria-expanded', document.body.classList.toggle('bp-aberto')); };
+		var avisos = document.getElementById('indicators');
+		if (avisos) lado.querySelector('.bp-pe').prepend(avisos);
+		document.body.append(botao, lado);
+		document.body.classList.add('bp');
+		// esconde a fileira de abas que repete o menu lateral
+		var abas = document.getElementById('tabmenu');
+		if (abas && ativo('admin/network/qos-ex'))
+			new MutationObserver(function () { if (abas.firstElementChild) abas.firstElementChild.classList.add('bp-dup'); })
+				.observe(abas, { childList: true });
+		if (abas && abas.firstElementChild && ativo('admin/network/qos-ex')) abas.firstElementChild.classList.add('bp-dup');
 	}
 	document.addEventListener('DOMContentLoaded', function () {
-		var menu = false;
-		function tentar() {
-			menu = menu || mover();
-			return menu;
-		}
-		if (tentar()) return;
-		var o = new MutationObserver(function () { if (tentar()) o.disconnect(); });
-		o.observe(document.body, { childList: true, subtree: true });
-		setTimeout(function () { o.disconnect(); }, 20000);
+		// na tela de login nao ha sessao: nao monta menu
+		// o tema e escuro: forca o modo escuro nas telas do roteador
+		document.documentElement.setAttribute('data-darkmode', 'true');
+		if (!window.L || document.querySelector('input[name="luci_username"]')) return;
+		L.require('ui').then(function (ui) { return ui.menu.load().then(function (t) { montar(ui, t); }); });
 	});
 })();
-JSEOF
-chmod 644 "$D/menu.js"
+TEMAJS
+chmod 644 "$D/tema.css" "$D/tema.js"
 atalho marca
 quadro marca
 
@@ -1217,7 +1290,6 @@ header .brand:hover{background-color:transparent}
 .modal:has(input[name="luci_username"])::before{content:"";display:block;height:230px;margin-bottom:12px;background:url(/luci-static/brand/logo-login.png) center/contain no-repeat;border-radius:6px}
 :root:not([data-darkmode="true"]) .modal:has(input[name="luci_username"])::before{background-color:#101624}
 :root,[class*="qos-ex"],[class*="qx-"]{--qx-acc:#2f8cff!important;--qx-acc-2:#7cc0ff!important}
-body[data-page*="qos-ex"] #maincontent::after{content:"Powered by QoS-Ex (choppyc79) \00B7  GPL-3.0";display:block;text-align:center;opacity:.6;font-size:12px;padding:16px 0}
 /* brand:fim */
 CSSEOF
 
@@ -1246,4 +1318,4 @@ chmod 755 "$R/etc/uci-defaults/99-brand"
 for l in /etc/brand/ /etc/uci-defaults/99-brand; do grep -qxF "$l" "$R/etc/sysupgrade.conf" 2>/dev/null || echo "$l" >> "$R/etc/sysupgrade.conf"; done
 grep -q /etc/brand/aplicar.sh "$R/etc/crontabs/root" 2>/dev/null || echo '45 4 * * * sh /etc/brand/aplicar.sh >/dev/null' >> "$R/etc/crontabs/root"
 [ -n "$R" ] || { /etc/init.d/cron enable; /etc/init.d/cron restart; /etc/init.d/uhttpd restart; }
-echo "OK: logo e cores aplicadas. Recarregue o painel com Ctrl+F5."
+echo "OK: tema aplicado. Recarregue o painel com Ctrl+F5."

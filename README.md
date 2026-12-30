@@ -1,6 +1,6 @@
 # AND FPS BOOST no OpenWrt
 
-Logo e cores no painel (LuCI, tema Bootstrap). O nome QoS-Ex aparece como Boost-Pah, com item próprio no menu principal, com o crédito "Powered by QoS-Ex" no rodapé. Volta sozinho depois de atualizações.
+Tema do painel (LuCI, Bootstrap): menu lateral, logo e cores. O nome QoS-Ex aparece como Boost-Pah, e o menu traz o crédito "Com base no QoS-Ex", com link para o projeto. Volta sozinho depois de atualizações.
 
 No PC ligado ao roteador:
 
