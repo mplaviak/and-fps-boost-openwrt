@@ -32,7 +32,7 @@ atalho() {
 	for t in "$R"/usr/share/ucode/luci/template/themes/bootstrap*/header.ut; do
 		[ -f "$t" ] || continue
 		sed -i '/luci-static\/brand\/\(menu\|tema\)\./d' "$t"
-		[ "$1" = marca ] && sed -i 's|^\([[:space:]]*\)</head>|\1<link rel="stylesheet" href="/luci-static/brand/tema.css?2">\n\1<script src="/luci-static/brand/tema.js?2" defer></script>\n&|' "$t"
+		[ "$1" = marca ] && sed -i 's|^\([[:space:]]*\)</head>|\1<link rel="stylesheet" href="/luci-static/brand/tema.css?2">\n\1<script src="/luci-static/brand/tema.js?3" defer></script>\n&|' "$t"
 	done
 }
 # Quadro da tela inicial: 05 = primeiro da pagina (o original e 35) e acima do titulo.
@@ -1236,7 +1236,9 @@ cat > "$D/tema.js" <<'TEMAJS'
 		var lado = el('nav', { className: 'bp-lado' }, [ el('a', { className: 'bp-logo', href: L.url('admin'), ariaLabel: 'Início' }) ]);
 		if (boost) {
 			lado.append(el('div', { className: 'bp-grupo', textContent: 'Boost-Pah' }));
-			ui.menu.getChildren(boost).forEach(function (p) {
+			var ORDEM = [ 'overview', 'pingfilter', 'live', 'setup', 'autosetup', 'system' ];
+			var pos = function (p) { var i = ORDEM.indexOf(p.name); return i < 0 ? ORDEM.length : i; };
+			ui.menu.getChildren(boost).sort(function (x, y) { return pos(x) - pos(y); }).forEach(function (p) {
 				lado.append(link('admin/network/qos-ex/' + p.name, NOMES[p.name] || p.title, true));
 			});
 		}
