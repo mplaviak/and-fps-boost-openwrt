@@ -41,7 +41,7 @@ atalho() {
 		# endereco novo para o navegador largar o icone antigo
 		sed -i 's/\(logo_48\.png\|logo\.svg\)?fa"/\1"/' "$t"
 		[ "$1" = marca ] && sed -i 's/\(\/logo_48\.png\|\/logo\.svg\)"/\1?fa"/' "$t"
-		[ "$1" = marca ] && sed -i 's|^\([[:space:]]*\)</head>|\1<link rel="stylesheet" href="/luci-static/brand/tema.css?10">\n\1<script src="/luci-static/brand/tema.js?13" defer></script>\n&|' "$t"
+		[ "$1" = marca ] && sed -i 's|^\([[:space:]]*\)</head>|\1<link rel="stylesheet" href="/luci-static/brand/tema.css?10">\n\1<script src="/luci-static/brand/tema.js?14" defer></script>\n&|' "$t"
 	done
 }
 # Quadro da tela inicial: 05 = primeiro da pagina (o original e 35) e acima do titulo.
@@ -1934,7 +1934,7 @@ cat > "$D/tema.js" <<'TEMAJS'
 		document.title = 'And-OS' + document.title.replace(/^[^|]*/, ' ').replace(/\s+$/, '');
 		// rodape proprio, sem nome e versao do sistema base
 		var rodape = document.querySelector('footer > span');
-		if (rodape) rodape.textContent = 'And-OS · Tema desenvolvido por Matheus Plaviak';
+		if (rodape) rodape.textContent = 'And-OS · Desenvolvido por Matheus Plaviak';
 		if (!window.L || document.querySelector('input[name="luci_username"]')) return;
 		L.require('ui').then(function (ui) { return ui.menu.load().then(function (t) { montar(ui, t); }); });
 	});
