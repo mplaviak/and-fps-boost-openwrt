@@ -1,6 +1,6 @@
 # AND FPS BOOST no OpenWrt
 
-Tema do painel (LuCI, Bootstrap): menu lateral, logo e cores. O nome QoS-Ex aparece como AND-OS, e o motor é o [QoS-Ex](https://github.com/choppyc79/QoS-Ex) (choppyc79, GPL-3.0). Volta sozinho depois de atualizações.
+Tema do painel (LuCI, Bootstrap): menu lateral, logo e cores. O nome QoS-Ex aparece como And-OS, e o motor é o [QoS-Ex](https://github.com/choppyc79/QoS-Ex) (choppyc79, GPL-3.0). Volta sozinho depois de atualizações.
 
 No PC ligado ao roteador:
 
